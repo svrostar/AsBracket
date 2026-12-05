@@ -96,7 +96,14 @@ export function validateTournamentPayload(payload: TournamentPayloadLike): Valid
     return { valid: false, error: 'Format pertandingan (BO1–BO7) tidak valid.' };
   }
   if (typeof payload.arenaStyle !== 'string' || !VALID_ARENA_STYLES.has(payload.arenaStyle as ArenaStyle)) {
-    return { valid: false, error: 'Tema aura arena tidak valid.' };
+    return { valid: false, error: 'Tema arena tidak valid.' };
+  }
+  if (
+    (payload as { fillSystem?: unknown }).fillSystem !== undefined &&
+    (payload as { fillSystem?: unknown }).fillSystem !== 'bye' &&
+    (payload as { fillSystem?: unknown }).fillSystem !== 'playin'
+  ) {
+    return { valid: false, error: 'Sistem pengisian bracket (BYE / L vs L) tidak valid.' };
   }
   if (payload.eventDate !== undefined && (typeof payload.eventDate !== 'string' || payload.eventDate.length > 40)) {
     return { valid: false, error: 'Format tanggal turnamen tidak valid.' };

@@ -47,6 +47,8 @@ export interface LiveFrameData {
   updatedAtMs?: number;
 }
 
+export type FillSystem = 'bye' | 'playin';
+
 export interface Tournament {
   id: string;
   ownerId: string;
@@ -57,6 +59,7 @@ export interface Tournament {
   category: string;
   matchFormat: MatchFormat;
   arenaStyle: ArenaStyle;
+  fillSystem?: FillSystem;
   eventDate?: string;
   logoUrl?: string;
   teamLogos?: Record<string, string>;
@@ -82,6 +85,7 @@ export interface PublicBracket {
   category: string;
   matchFormat: MatchFormat;
   arenaStyle: ArenaStyle;
+  fillSystem?: FillSystem;
   eventDate?: string;
   logoUrl?: string;
   teamLogos?: Record<string, string>;

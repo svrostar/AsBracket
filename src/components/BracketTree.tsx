@@ -408,7 +408,15 @@ export const BracketTree: React.FC<BracketTreeProps> = ({
                       : 'bg-slate-50 border-slate-200 text-slate-500'
                   }`}
                 >
-                  <span className="inline-flex items-center gap-1 truncate">
+                  <span className="inline-flex items-center gap-1.5 truncate">
+                    <span
+                      className={`font-bold uppercase px-1 py-0.5 rounded ${
+                        isDark ? 'bg-amber-500/20 text-amber-300' : 'bg-blue-50 text-blue-700'
+                      }`}
+                    >
+                      {match.id}
+                    </span>
+                    <span aria-hidden="true">·</span>
                     <CalendarClock className="w-3 h-3 shrink-0 text-blue-400" aria-hidden="true" />
                     <span className="truncate">{scheduleText || 'Jadwal belum diatur'}</span>
                   </span>

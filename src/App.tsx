@@ -224,6 +224,7 @@ export default function App() {
     category: string;
     matchFormat: MatchFormat;
     arenaStyle: ArenaStyle;
+    fillSystem: 'bye' | 'playin';
     eventDate?: string;
     logoUrl?: string;
     teamLogos?: Record<string, string>;
@@ -231,7 +232,7 @@ export default function App() {
   }) => {
     if (isSandbox) {
       const id = generateTournamentId();
-      const generated = generateBracketMatches(data.teamNames);
+      const generated = generateBracketMatches(data.teamNames, data.fillSystem);
       const created: Tournament = {
         id,
         ownerId: 'sandbox_organizer',
@@ -242,6 +243,7 @@ export default function App() {
         category: sanitizeText(data.category, 50),
         matchFormat: data.matchFormat,
         arenaStyle: data.arenaStyle,
+        fillSystem: data.fillSystem,
         ...(data.eventDate ? { eventDate: data.eventDate } : {}),
         ...(data.logoUrl ? { logoUrl: data.logoUrl } : {}),
         ...(data.teamLogos ? { teamLogos: data.teamLogos } : {}),

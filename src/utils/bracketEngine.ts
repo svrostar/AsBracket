@@ -75,11 +75,15 @@ function clearDownstreamFrom(
  * Generates a full single-elimination bracket for 2 to 32 teams.
  * Automatically resolves Round 1 BYE matchups into Round 2.
  */
-export function generateBracketMatches(rawTeams: string[]): {
+export function generateBracketMatches(
+  rawTeams: string[],
+  fillSystem: 'bye' | 'playin' = 'bye'
+): {
   teams: string[];
   bracketSize: number;
   totalRounds: number;
   matches: BracketMatch[];
+  fillSystem: 'bye' | 'playin';
 } {
   if (rawTeams.length < 2 || rawTeams.length > 32) {
     throw new Error('Jumlah tim harus antara 2 hingga 32.');
@@ -125,42 +129,49 @@ export function generateBracketMatches(rawTeams: string[]): {
     }
   }
 
-  // Populate Round 1 with seeded teams and BYEs
+  // Populate Round 1 with seeded teams and BYEs or L vs L
   const round1Count = bracketSize / 2;
   for (let i = 0; i < round1Count; i++) {
     const match = matchMap.get(`r1-m${i + 1}`)!;
     const seedA = seedOrder[i * 2];
     const seedB = seedOrder[i * 2 + 1];
 
-    match.teamA =
-      seedA <= teams.length
-        ? { name: teams[seedA - 1], seedIndex: seedA - 1, isBye: false }
-        : { name: 'BYE', seedIndex: null, isBye: true };
+    if (fillSystem === 'playin') {
+      const teamIdxA = (seedA - 1) % teams.length;
+      const teamIdxB = (seedB - 1) % teams.length;
+      match.teamA = { name: teams[teamIdxA], seedIndex: teamIdxA, isBye: false };
+      match.teamB = { name: teams[teamIdxB], seedIndex: teamIdxB, isBye: false };
+    } else {
+      match.teamA =
+        seedA <= teams.length
+          ? { name: teams[seedA - 1], seedIndex: seedA - 1, isBye: false }
+          : { name: 'BYE', seedIndex: null, isBye: true };
 
-    match.teamB =
-      seedB <= teams.length
-        ? { name: teams[seedB - 1], seedIndex: seedB - 1, isBye: false }
-        : { name: 'BYE', seedIndex: null, isBye: true };
+      match.teamB =
+        seedB <= teams.length
+          ? { name: teams[seedB - 1], seedIndex: seedB - 1, isBye: false }
+          : { name: 'BYE', seedIndex: null, isBye: true };
 
-    // Auto-advance when paired against a BYE
-    if (match.teamA && !match.teamA.isBye && match.teamB?.isBye) {
-      match.winnerSlot = 'teamA';
-      match.status = 'completed';
-      if (match.nextMatchId && match.nextMatchSlot) {
-        const nextMatch = matchMap.get(match.nextMatchId)!;
-        nextMatch[match.nextMatchSlot] = cloneParticipant(match.teamA);
-      }
-    } else if (match.teamB && !match.teamB.isBye && match.teamA?.isBye) {
-      match.winnerSlot = 'teamB';
-      match.status = 'completed';
-      if (match.nextMatchId && match.nextMatchSlot) {
-        const nextMatch = matchMap.get(match.nextMatchId)!;
-        nextMatch[match.nextMatchSlot] = cloneParticipant(match.teamB);
+      // Auto-advance when paired against a BYE
+      if (match.teamA && !match.teamA.isBye && match.teamB?.isBye) {
+        match.winnerSlot = 'teamA';
+        match.status = 'completed';
+        if (match.nextMatchId && match.nextMatchSlot) {
+          const nextMatch = matchMap.get(match.nextMatchId)!;
+          nextMatch[match.nextMatchSlot] = cloneParticipant(match.teamA);
+        }
+      } else if (match.teamB && !match.teamB.isBye && match.teamA?.isBye) {
+        match.winnerSlot = 'teamB';
+        match.status = 'completed';
+        if (match.nextMatchId && match.nextMatchSlot) {
+          const nextMatch = matchMap.get(match.nextMatchId)!;
+          nextMatch[match.nextMatchSlot] = cloneParticipant(match.teamB);
+        }
       }
     }
   }
 
-  return { teams, bracketSize, totalRounds, matches };
+  return { teams, bracketSize, totalRounds, matches, fillSystem };
 }
 
 /**
@@ -257,7 +268,10 @@ export function renameTeamEverywhere(
 /**
  * Shuffles team seed positions and generates a fresh bracket with reset scores.
  */
-export function shuffleAndRegenerateBracket(currentTeams: string[]): {
+export function shuffleAndRegenerateBracket(
+  currentTeams: string[],
+  fillSystem: 'bye' | 'playin' = 'bye'
+): {
   teams: string[];
   matches: BracketMatch[];
 } {
@@ -266,7 +280,7 @@ export function shuffleAndRegenerateBracket(currentTeams: string[]): {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  const regenerated = generateBracketMatches(shuffled);
+  const regenerated = generateBracketMatches(shuffled, fillSystem);
   return { teams: regenerated.teams, matches: regenerated.matches };
 }
 

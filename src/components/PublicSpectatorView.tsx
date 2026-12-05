@@ -5,7 +5,6 @@ import type { PublicBracket } from '../types/tournament';
 import { formatScheduleLabel } from '../utils/logoHelper';
 import { BracketTree } from './BracketTree';
 import { ARENA_STYLES, EsportsArenaBackdrop } from './EsportsArenaBackdrop';
-import { LiveBroadcastPanel } from './LiveBroadcastPanel';
 import { LogoAvatar } from './LogoAvatar';
 
 interface PublicSpectatorViewProps {
@@ -307,20 +306,6 @@ export const PublicSpectatorView: React.FC<PublicSpectatorViewProps> = ({
           onSelectMatch={() => {}}
         />
 
-        {/* Spectator Live Screen Preview Below Bracket */}
-        <LiveBroadcastPanel
-          tournamentId={bracket.id}
-          tournamentName={bracket.name}
-          arenaStyle={arenaStyle}
-          matchFormat={bracket.matchFormat}
-          matches={bracket.matches}
-          canEdit={false}
-          isSandbox={isSandbox}
-          broadcasterName={bracket.ownerUsername || 'panitia'}
-          liveBroadcast={bracket.liveBroadcast}
-          antiLag={effectiveAntiLag}
-          isDark={isDark}
-        />
       </main>
     </div>
   );

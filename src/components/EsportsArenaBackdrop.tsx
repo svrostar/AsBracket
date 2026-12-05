@@ -21,7 +21,7 @@ export const ARENA_STYLES: Record<
   }
 > = {
   mpl: {
-    label: 'MPL Arena',
+    label: 'Arena Utama',
     subtitle: 'Sapphire & Championship Gold',
     bg: '#070B16',
     vignette:
@@ -35,7 +35,7 @@ export const ARENA_STYLES: Record<
     borderAccent: 'border-amber-500/35',
   },
   premier: {
-    label: 'Premier League',
+    label: 'Arena Neon',
     subtitle: 'Royal Plum & Electric Cyan',
     bg: '#0C0618',
     vignette:
@@ -49,7 +49,7 @@ export const ARENA_STYLES: Record<
     borderAccent: 'border-fuchsia-500/35',
   },
   laliga: {
-    label: 'LaLiga Broadcast',
+    label: 'Arena Crimson',
     subtitle: 'Crimson Coral & Arena Gold',
     bg: '#12080B',
     vignette:
@@ -63,7 +63,7 @@ export const ARENA_STYLES: Record<
     borderAccent: 'border-rose-500/35',
   },
   champions: {
-    label: 'Starlight Cup',
+    label: 'Arena Starlight',
     subtitle: 'Midnight Navy & Silver Ice',
     bg: '#060A18',
     vignette:

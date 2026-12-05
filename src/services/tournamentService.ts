@@ -335,6 +335,7 @@ export interface CreateTournamentParams {
   category: string;
   matchFormat: MatchFormat;
   arenaStyle: ArenaStyle;
+  fillSystem?: 'bye' | 'playin';
   eventDate?: string;
   logoUrl?: string;
   teamLogos?: Record<string, string>;
@@ -349,8 +350,9 @@ export async function createTournamentInFirestore(
   const cleanName = sanitizeText(params.name, 100);
   const cleanCategory = sanitizeText(params.category, 50);
   const isPublic = params.isPublic ?? true;
+  const fillSystem = params.fillSystem || 'bye';
 
-  const generated = generateBracketMatches(params.teamNames);
+  const generated = generateBracketMatches(params.teamNames, fillSystem);
   const payload: Tournament = {
     id,
     ownerId: params.ownerId,
@@ -361,6 +363,7 @@ export async function createTournamentInFirestore(
     category: cleanCategory,
     matchFormat: params.matchFormat,
     arenaStyle: params.arenaStyle,
+    fillSystem,
     ...(params.eventDate ? { eventDate: sanitizeText(params.eventDate, 40) } : {}),
     ...(params.logoUrl ? { logoUrl: params.logoUrl } : {}),
     ...(params.teamLogos && Object.keys(params.teamLogos).length > 0

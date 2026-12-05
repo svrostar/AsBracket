@@ -37,7 +37,6 @@ import { compressLogoFile, formatScheduleLabel } from '../utils/logoHelper';
 import { BracketTree } from './BracketTree';
 import { CollaboratorModal } from './CollaboratorModal';
 import { ARENA_STYLES, EsportsArenaBackdrop } from './EsportsArenaBackdrop';
-import { LiveBroadcastPanel } from './LiveBroadcastPanel';
 import { LogoAvatar } from './LogoAvatar';
 import { MatchEditModal } from './MatchEditModal';
 import { PublicSpectatorView } from './PublicSpectatorView';
@@ -240,7 +239,7 @@ export const BracketView: React.FC<BracketViewProps> = ({
         name: t,
         logo: tournament.teamLogos?.[String(idx)],
       }));
-      const shuffled = shuffleAndRegenerateBracket(tournament.teams);
+      const shuffled = shuffleAndRegenerateBracket(tournament.teams, tournament.fillSystem || 'bye');
       // Remap teamLogos to match new seed positions by team name
       const nextLogos: Record<string, string> = {};
       shuffled.teams.forEach((teamName, newIdx) => {
@@ -264,7 +263,7 @@ export const BracketView: React.FC<BracketViewProps> = ({
   const handleResetScores = async () => {
     setActionError(null);
     try {
-      const fresh = generateBracketMatches(tournament.teams);
+      const fresh = generateBracketMatches(tournament.teams, tournament.fillSystem || 'bye');
       await onUpdateTournament({
         ...tournament,
         matches: fresh.matches,
@@ -728,27 +727,6 @@ export const BracketView: React.FC<BracketViewProps> = ({
           onSelectMatch={(match) => setSelectedMatch(match)}
         />
 
-        {/* Live Match Broadcast Preview Below the Bracket */}
-        <LiveBroadcastPanel
-          tournamentId={tournament.id}
-          tournamentName={tournament.name}
-          arenaStyle={tournament.arenaStyle}
-          matchFormat={tournament.matchFormat}
-          matches={tournament.matches}
-          canEdit={canEdit}
-          isSandbox={isSandbox}
-          broadcasterName={currentUsername}
-          liveBroadcast={tournament.liveBroadcast}
-          antiLag={antiLag}
-          isDark={isDark}
-          onBroadcastStateChange={async (meta) => {
-            await onUpdateTournament({
-              ...tournament,
-              liveBroadcast: meta,
-              updatedAtMs: Date.now(),
-            });
-          }}
-        />
       </main>
 
       <CollaboratorModal

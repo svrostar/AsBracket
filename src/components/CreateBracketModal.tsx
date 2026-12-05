@@ -15,6 +15,7 @@ interface CreateBracketModalProps {
     category: string;
     matchFormat: MatchFormat;
     arenaStyle: ArenaStyle;
+    fillSystem: 'bye' | 'playin';
     eventDate?: string;
     logoUrl?: string;
     teamLogos?: Record<string, string>;
@@ -51,6 +52,7 @@ export const CreateBracketModal: React.FC<CreateBracketModalProps> = ({
   const [category, setCategory] = useState('Esports (MLBB)');
   const [matchFormat, setMatchFormat] = useState<MatchFormat>('BO3');
   const [arenaStyle, setArenaStyle] = useState<ArenaStyle>('mpl');
+  const [fillSystem, setFillSystem] = useState<'bye' | 'playin'>('bye');
   const [eventDate, setEventDate] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
   const [teamCount, setTeamCount] = useState(8);
@@ -178,6 +180,7 @@ export const CreateBracketModal: React.FC<CreateBracketModalProps> = ({
         category,
         matchFormat,
         arenaStyle,
+        fillSystem,
         ...(eventDate.trim() ? { eventDate: eventDate.trim() } : {}),
         ...(logoUrl.trim() ? { logoUrl: logoUrl.trim() } : {}),
         ...(Object.keys(boundedLogos).length > 0 ? { teamLogos: boundedLogos } : {}),
@@ -394,6 +397,40 @@ export const CreateBracketModal: React.FC<CreateBracketModalProps> = ({
                       </button>
                     );
                   })}
+                </div>
+              </div>
+
+              {/* Fill System (BYE vs L vs L) */}
+              <div className="space-y-2">
+                <span className="block text-sm font-medium text-slate-800">
+                  Sistem Pengisian Tim Ganjil / Kurang
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setFillSystem('bye')}
+                    className={`p-3 rounded-xl border text-left transition-all ${
+                      fillSystem === 'bye'
+                        ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-600/20'
+                        : 'border-slate-200 bg-white hover:bg-slate-50'
+                    }`}
+                  >
+                    <p className="text-xs font-semibold text-slate-900 mb-0.5">Sistem BYE Otomatis</p>
+                    <p className="text-[11px] text-slate-500">Unggulan teratas lolos otomatis ke ronde berikutnya.</p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setFillSystem('playin')}
+                    className={`p-3 rounded-xl border text-left transition-all ${
+                      fillSystem === 'playin'
+                        ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-600/20'
+                        : 'border-slate-200 bg-white hover:bg-slate-50'
+                    }`}
+                  >
+                    <p className="text-xs font-semibold text-slate-900 mb-0.5">Sistem L vs L (Tanpa BYE)</p>
+                    <p className="text-[11px] text-slate-500">Semua tim bertanding langsung di ronde pertama tanpa ada yang santai.</p>
+                  </button>
                 </div>
               </div>
 

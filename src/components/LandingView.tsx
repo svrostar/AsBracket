@@ -122,7 +122,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent pointer-events-none" />
                 <div className="absolute bottom-5 left-5 right-5 text-white">
                   <p className="text-xs font-mono text-amber-300 mb-1">
-                    MPL Arena · Premier League · LaLiga · Live Broadcast
+                    Arena Utama · Arena Neon · Arena Crimson · Live Broadcast
                   </p>
                   <p className="text-sm font-medium text-white">
                     Penonton memantau progres kuning-merah dan siaran live tanpa perlu login.
@@ -170,10 +170,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
             <div className="bg-white border border-slate-200 rounded-xl p-5">
               <ShieldCheck className="w-5 h-5 text-blue-600 mb-3" aria-hidden="true" />
               <h2 className="text-base font-semibold text-slate-900 mb-1.5">
-                Logo, Aura Liga & Anti-Lag
+                Logo, Tema Arena & Anti-Lag
               </h2>
               <p className="text-sm text-slate-600 leading-relaxed">
-                Unggah logo tim dan turnamen, pilih aura MPL/Premier/LaLiga, dan aktifkan Mode Anti-Lag untuk perangkat ringan.
+                Unggah logo tim dan turnamen, pilih tema arena yang elegan, dan aktifkan Mode Anti-Lag untuk perangkat ringan.
               </p>
             </div>
           </div>
