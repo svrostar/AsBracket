@@ -1,0 +1,6 @@
+{
+  "name": "BraketPro",
+  "description": "Platform pembuatan bracket turnamen sistem gugur otomatis 2–32 tim dengan animasi interaktif, sistem admin bracket berpassword, dan dashboard privat multi-user.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,331 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUsername(uname) {
+      return uname is string && uname.size() >= 3 && uname.size() <= 24 && uname.matches('^[a-z0-9_]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'azkasaluran@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isTournamentOwner(data) {
+      return isSignedIn() && data.ownerId == request.auth.uid;
+    }
+
+    function isTournamentEditor(data) {
+      return isSignedIn() && request.auth.uid in data.editorUids;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'username', 'email', 'photoURL', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid == request.auth.uid && isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        (!('username' in data) || isValidUsername(data.username)) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUsernameClaim(data) {
+      return data.keys().hasAll(['username', 'uid', 'displayName', 'createdAt']) &&
+        data.keys().hasOnly(['username', 'uid', 'displayName', 'createdAt']) &&
+        isValidUsername(data.username) &&
+        data.uid is string && data.uid == request.auth.uid && isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidTournament(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'editorUids', 'editorUsernames', 'name', 'category',
+          'matchFormat', 'arenaStyle', 'teamCount', 'bracketSize',
+          'totalRounds', 'status', 'isPublic', 'teams', 'matches', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'ownerUsername', 'editorUids', 'editorUsernames',
+          'name', 'category', 'matchFormat', 'arenaStyle', 'eventDate',
+          'logoUrl', 'teamLogos', 'teamCount', 'bracketSize', 'totalRounds',
+          'status', 'isPublic', 'championName', 'liveBroadcast',
+          'teams', 'matches', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        (!('ownerUsername' in data) || isValidUsername(data.ownerUsername)) &&
+        data.editorUids is list && data.editorUids.size() <= 10 &&
+        (data.editorUids.size() == 0 || (data.editorUids[0] is string && isValidId(data.editorUids[0]))) &&
+        data.editorUsernames is list && data.editorUsernames.size() <= 10 &&
+        (data.editorUsernames.size() == 0 || isValidUsername(data.editorUsernames[0])) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 50 &&
+        data.matchFormat in ['BO1', 'BO2', 'BO3', 'BO5', 'BO7'] &&
+        data.arenaStyle in ['mpl', 'premier', 'laliga', 'champions'] &&
+        (!('eventDate' in data) || (data.eventDate is string && data.eventDate.size() <= 40)) &&
+        (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 40000)) &&
+        (!('teamLogos' in data) || (data.teamLogos is map && data.teamLogos.size() <= 32)) &&
+        data.teamCount is int && data.teamCount >= 2 && data.teamCount <= 32 &&
+        data.bracketSize is int && data.bracketSize in [2, 4, 8, 16, 32] &&
+        data.totalRounds is int && data.totalRounds >= 1 && data.totalRounds <= 5 &&
+        data.status in ['active', 'completed', 'archived'] &&
+        data.isPublic is bool &&
+        (!('championName' in data) || (data.championName is string && data.championName.size() <= 80)) &&
+        (!('liveBroadcast' in data) || (
+          data.liveBroadcast is map &&
+          data.liveBroadcast.keys().hasOnly(['active', 'broadcasterName', 'matchLabel', 'mode', 'updatedAtMs'])
+        )) &&
+        data.teams is list && data.teams.size() >= 2 && data.teams.size() <= 32 &&
+        data.teams[0] is string && data.teams[0].size() <= 80 &&
+        data.matches is list && data.matches.size() >= 1 && data.matches.size() <= 31 &&
+        data.matches[0] is map &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPublicBracket(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'category', 'matchFormat', 'arenaStyle',
+          'teamCount', 'bracketSize', 'totalRounds', 'status', 'isPublic',
+          'teams', 'matches', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'ownerUsername', 'name', 'category', 'matchFormat', 'arenaStyle',
+          'eventDate', 'logoUrl', 'teamLogos', 'teamCount', 'bracketSize',
+          'totalRounds', 'status', 'isPublic', 'championName', 'liveBroadcast',
+          'teams', 'matches', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        (!('ownerUsername' in data) || isValidUsername(data.ownerUsername)) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 50 &&
+        data.matchFormat in ['BO1', 'BO2', 'BO3', 'BO5', 'BO7'] &&
+        data.arenaStyle in ['mpl', 'premier', 'laliga', 'champions'] &&
+        (!('eventDate' in data) || (data.eventDate is string && data.eventDate.size() <= 40)) &&
+        (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 40000)) &&
+        (!('teamLogos' in data) || (data.teamLogos is map && data.teamLogos.size() <= 32)) &&
+        data.teamCount is int && data.teamCount >= 2 && data.teamCount <= 32 &&
+        data.bracketSize is int && data.bracketSize in [2, 4, 8, 16, 32] &&
+        data.totalRounds is int && data.totalRounds >= 1 && data.totalRounds <= 5 &&
+        data.status in ['active', 'completed', 'archived'] &&
+        data.isPublic is bool &&
+        (!('championName' in data) || (data.championName is string && data.championName.size() <= 80)) &&
+        (!('liveBroadcast' in data) || (
+          data.liveBroadcast is map &&
+          data.liveBroadcast.keys().hasOnly(['active', 'broadcasterName', 'matchLabel', 'mode', 'updatedAtMs'])
+        )) &&
+        data.teams is list && data.teams.size() >= 2 && data.teams.size() <= 32 &&
+        data.teams[0] is string && data.teams[0].size() <= 80 &&
+        data.matches is list && data.matches.size() >= 1 && data.matches.size() <= 31 &&
+        data.matches[0] is map &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLiveFrame(data) {
+      return data.keys().hasAll(['tournamentId', 'active', 'broadcasterName', 'updatedAt']) &&
+        data.keys().hasOnly(['tournamentId', 'active', 'broadcasterName', 'matchLabel', 'frameData', 'updatedAt']) &&
+        isValidId(data.tournamentId) &&
+        data.active is bool &&
+        data.broadcasterName is string && data.broadcasterName.size() >= 1 && data.broadcasterName.size() <= 60 &&
+        (!('matchLabel' in data) || (data.matchLabel is string && data.matchLabel.size() <= 120)) &&
+        (!('frameData' in data) || (data.frameData is string && data.frameData.size() <= 65000)) &&
+        data.updatedAt is timestamp;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if false;
+      allow write: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUser(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'updatedAt']) ||
+          (
+            !('username' in existing()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['username', 'displayName', 'email', 'photoURL', 'updatedAt']) &&
+            existsAfter(/databases/$(database)/documents/usernames/$(incoming().username))
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /usernames/{username} {
+      allow get: if isSignedIn() && isValidUsername(username);
+      allow list: if false;
+      allow create: if isVerified() &&
+        isValidUsername(username) &&
+        !exists(/databases/$(database)/documents/usernames/$(username)) &&
+        isValidUsernameClaim(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().username == username &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /tournaments/{tournamentId} {
+      allow get: if isSignedIn() && isValidId(tournamentId) && (
+        isTournamentOwner(existing()) ||
+        isTournamentEditor(existing()) ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.ownerId == request.auth.uid ||
+        request.auth.uid in resource.data.editorUids ||
+        isAdmin()
+      );
+      allow create: if isVerified() &&
+        isValidId(tournamentId) &&
+        isValidTournament(incoming()) &&
+        incoming().id == tournamentId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().editorUids.size() == 0 &&
+        incoming().editorUsernames.size() == 0 &&
+        incoming().status == 'active' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(tournamentId) &&
+        isValidTournament(incoming()) &&
+        (isTournamentOwner(existing()) || isTournamentEditor(existing()) || isAdmin()) &&
+        (existing().status != 'archived' || isAdmin()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isTournamentOwner(existing()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'category', 'matchFormat', 'arenaStyle', 'eventDate',
+              'logoUrl', 'teamLogos', 'teams', 'matches', 'status', 'isPublic',
+              'championName', 'liveBroadcast', 'editorUids', 'editorUsernames', 'updatedAt'
+            ])
+          ) ||
+          (
+            isTournamentEditor(existing()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'category', 'matchFormat', 'arenaStyle', 'eventDate',
+              'logoUrl', 'teamLogos', 'teams', 'matches', 'status',
+              'championName', 'liveBroadcast', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerified() && isValidId(tournamentId) && (isTournamentOwner(existing()) || isAdmin());
+    }
+
+    match /public_brackets/{tournamentId} {
+      allow get: if isValidId(tournamentId) && (
+        existing().isPublic == true ||
+        (isSignedIn() && (
+          existing().ownerId == request.auth.uid ||
+          request.auth.uid in get(/databases/$(database)/documents/tournaments/$(tournamentId)).data.editorUids ||
+          isAdmin()
+        ))
+      );
+      allow list: if false;
+      allow create: if isVerified() &&
+        isValidId(tournamentId) &&
+        isValidPublicBracket(incoming()) &&
+        incoming().id == tournamentId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() &&
+        isValidId(tournamentId) &&
+        isValidPublicBracket(incoming()) &&
+        (
+          isOwner(existing().ownerId) ||
+          request.auth.uid in get(/databases/$(database)/documents/tournaments/$(tournamentId)).data.editorUids ||
+          isAdmin()
+        ) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().updatedAt == request.time &&
+        (
+          isOwner(existing().ownerId) ||
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'category', 'matchFormat', 'arenaStyle', 'eventDate',
+            'logoUrl', 'teamLogos', 'teams', 'matches', 'status',
+            'championName', 'liveBroadcast', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerified() && isValidId(tournamentId) && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    match /live_frames/{tournamentId} {
+      allow get: if isValidId(tournamentId) && (
+        get(/databases/$(database)/documents/public_brackets/$(tournamentId)).data.isPublic == true ||
+        (isSignedIn() && (
+          get(/databases/$(database)/documents/tournaments/$(tournamentId)).data.ownerId == request.auth.uid ||
+          request.auth.uid in get(/databases/$(database)/documents/tournaments/$(tournamentId)).data.editorUids ||
+          isAdmin()
+        ))
+      );
+      allow list: if false;
+      allow create, update: if isVerified() &&
+        isValidId(tournamentId) &&
+        isValidLiveFrame(incoming()) &&
+        incoming().tournamentId == tournamentId &&
+        (
+          get(/databases/$(database)/documents/tournaments/$(tournamentId)).data.ownerId == request.auth.uid ||
+          request.auth.uid in get(/databases/$(database)/documents/tournaments/$(tournamentId)).data.editorUids ||
+          isAdmin()
+        ) &&
+        incoming().updatedAt == request.time;
+      allow delete: if isVerified() && isValidId(tournamentId) && (
+        get(/databases/$(database)/documents/tournaments/$(tournamentId)).data.ownerId == request.auth.uid ||
+        isAdmin()
+      );
+    }
+  }
+}

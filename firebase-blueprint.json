@@ -1,0 +1,377 @@
+{
+  "entities": {
+    "User": {
+      "title": "Organizer Profile",
+      "description": "Private organizer account profile scoped to the authenticated user with unique claimed username.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the organizer."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Organizer display name."
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^[a-z0-9_]+$",
+          "description": "Unique lowercase username for organizer identity and collaboration invites."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Organizer verified email address."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional profile photo URL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "UsernameClaim": {
+      "title": "Unique Username Registry",
+      "description": "Global uniqueness index mapping lowercase usernames to verified user UIDs.",
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^[a-z0-9_]+$",
+          "description": "Lowercase unique username."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name of the account."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["username", "uid", "displayName", "createdAt"]
+    },
+    "Tournament": {
+      "title": "AsBracket Tournament",
+      "description": "Single-elimination tournament bracket (2 to 32 teams) managed by its creator and invited collaborators.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique tournament document identifier."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the creator who owns this tournament."
+        },
+        "ownerUsername": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24,
+          "description": "Unique username of the creator."
+        },
+        "editorUids": {
+          "type": "array",
+          "description": "Bounded list (max 10) of collaborator UIDs allowed to co-edit this bracket."
+        },
+        "editorUsernames": {
+          "type": "array",
+          "description": "Bounded list (max 10) of collaborator usernames matching editorUids."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Tournament title."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50,
+          "description": "Sport or esports game category."
+        },
+        "matchFormat": {
+          "type": "string",
+          "enum": ["BO1", "BO2", "BO3", "BO5", "BO7"],
+          "description": "Series match count format displayed above the bracket."
+        },
+        "arenaStyle": {
+          "type": "string",
+          "enum": ["mpl", "premier", "laliga", "champions"],
+          "description": "Broadcast visual aura preset."
+        },
+        "eventDate": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional tournament start date and time."
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 40000,
+          "description": "Optional tournament/bracket emblem URL or compressed image data URI."
+        },
+        "teamLogos": {
+          "type": "object",
+          "description": "Optional map from seed index string to team logo URL or compressed data URI."
+        },
+        "teamCount": {
+          "type": "integer",
+          "description": "Number of competing teams (2 to 32)."
+        },
+        "bracketSize": {
+          "type": "integer",
+          "enum": [2, 4, 8, 16, 32],
+          "description": "Next power of two bracket size."
+        },
+        "totalRounds": {
+          "type": "integer",
+          "enum": [1, 2, 3, 4, 5],
+          "description": "Total elimination rounds."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "completed", "archived"],
+          "description": "Current tournament lifecycle status."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether spectators can view this bracket via direct share link without signing in."
+        },
+        "championName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Crowned tournament champion team name when completed."
+        },
+        "liveBroadcast": {
+          "type": "object",
+          "description": "Metadata describing whether the organizer is currently sharing a live match screen."
+        },
+        "teams": {
+          "type": "array",
+          "description": "Ordered list of registered team names (2 to 32 entries)."
+        },
+        "matches": {
+          "type": "array",
+          "description": "Bounded list of bracket match objects (1 to 31 matches)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "editorUids",
+        "editorUsernames",
+        "name",
+        "category",
+        "matchFormat",
+        "arenaStyle",
+        "teamCount",
+        "bracketSize",
+        "totalRounds",
+        "status",
+        "isPublic",
+        "teams",
+        "matches",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicBracket": {
+      "title": "Public Spectator Bracket",
+      "description": "Read-only public projection of a tournament bracket for share-link viewing without login.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUsername": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "matchFormat": {
+          "type": "string",
+          "enum": ["BO1", "BO2", "BO3", "BO5", "BO7"]
+        },
+        "arenaStyle": {
+          "type": "string",
+          "enum": ["mpl", "premier", "laliga", "champions"]
+        },
+        "eventDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 40000
+        },
+        "teamLogos": {
+          "type": "object"
+        },
+        "teamCount": {
+          "type": "integer"
+        },
+        "bracketSize": {
+          "type": "integer",
+          "enum": [2, 4, 8, 16, 32]
+        },
+        "totalRounds": {
+          "type": "integer",
+          "enum": [1, 2, 3, 4, 5]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "completed", "archived"]
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "championName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "liveBroadcast": {
+          "type": "object"
+        },
+        "teams": {
+          "type": "array"
+        },
+        "matches": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "category",
+        "matchFormat",
+        "arenaStyle",
+        "teamCount",
+        "bracketSize",
+        "totalRounds",
+        "status",
+        "isPublic",
+        "teams",
+        "matches",
+        "updatedAt"
+      ]
+    },
+    "LiveFrame": {
+      "title": "Live Screen Share Frame",
+      "description": "Compact live preview snapshot streamed by an authorized organizer/editor for spectators below the bracket.",
+      "type": "object",
+      "properties": {
+        "tournamentId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "broadcasterName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "matchLabel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "frameData": {
+          "type": "string",
+          "maxLength": 65000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["tournamentId", "active", "broadcasterName", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private organizer profile documents isolated per authenticated user."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameClaim" },
+      "description": "Global unique username lookup documents allowing invite resolution without exposing user emails."
+    },
+    "/tournaments/{tournamentId}": {
+      "schema": { "$ref": "#/entities/Tournament" },
+      "description": "Tournament brackets owned by creator UID and co-editable by invited collaborator UIDs."
+    },
+    "/public_brackets/{tournamentId}": {
+      "schema": { "$ref": "#/entities/PublicBracket" },
+      "description": "Public spectator bracket projection readable by direct ID without login when isPublic is true."
+    },
+    "/live_frames/{tournamentId}": {
+      "schema": { "$ref": "#/entities/LiveFrame" },
+      "description": "Live match screen preview snapshots written strictly by owner/editors and readable by authorized viewers."
+    }
+  }
+}

@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes arena-grid-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(24px, 12px, 0);
+  }
+}
+
+@keyframes arena-beam-left {
+  0%, 100% {
+    transform: translate3d(-5%, 0, 0) rotate(-14deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(5%, 0, 0) rotate(-6deg);
+    opacity: 0.72;
+  }
+}
+
+@keyframes arena-beam-right {
+  0%, 100% {
+    transform: translate3d(5%, 0, 0) rotate(14deg);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translate3d(-5%, 0, 0) rotate(6deg);
+    opacity: 0.66;
+  }
+}
+
+@keyframes arena-spark-rise {
+  0% {
+    transform: translate3d(0, 105vh, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes bracket-pulse-flow {
+  0% {
+    stroke-dashoffset: 24;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes winner-gold-sweep {
+  0% {
+    transform: translate3d(-110%, 0, 0);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.32;
+  }
+  65% {
+    opacity: 0.32;
+  }
+  100% {
+    transform: translate3d(120%, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes loser-red-pulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.arena-grid-drift {
+  animation: arena-grid-drift 22s ease-in-out infinite;
+}
+
+.arena-beam-left {
+  animation: arena-beam-left 14s ease-in-out infinite;
+}
+
+.arena-beam-right {
+  animation: arena-beam-right 16s ease-in-out infinite;
+}
+
+.arena-spark-rise {
+  animation: arena-spark-rise linear infinite;
+}
+
+.bracket-pulse-flow {
+  animation: bracket-pulse-flow 1.8s linear infinite;
+}
+
+.winner-gold-sweep {
+  animation: winner-gold-sweep 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.loser-red-pulse {
+  animation: loser-red-pulse 2.4s ease-in-out infinite;
+}
+
+[data-anti-lag="true"] .arena-grid-drift,
+[data-anti-lag="true"] .arena-beam-left,
+[data-anti-lag="true"] .arena-beam-right,
+[data-anti-lag="true"] .arena-spark-rise,
+[data-anti-lag="true"] .bracket-pulse-flow,
+[data-anti-lag="true"] .winner-gold-sweep,
+[data-anti-lag="true"] .loser-red-pulse {
+  animation: none !important;
+}
+
+[data-anti-lag="true"] * {
+  transition-duration: 0ms !important;
+  backdrop-filter: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
